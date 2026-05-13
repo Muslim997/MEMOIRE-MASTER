@@ -1,0 +1,265 @@
+.authBg {
+  min-height: 100vh;
+  background: linear-gradient(140deg, var(--forest) 0%, var(--dark) 55%, #162B1A 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.authBg.admin {
+  background: linear-gradient(140deg, #0D1F12 0%, #1B2A1F 50%, #0A1810 100%);
+}
+.decoRing {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(200,164,53,.12);
+  pointer-events: none;
+}
+.leftPanel {
+  flex-shrink: 0;
+  max-width: 380px;
+  color: #fff;
+  position: relative;
+  z-index: 1;
+}
+.leftBrand {
+  font-size: 0.8125rem;
+  color: rgba(200,164,53,.7);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.leftTitle {
+  font-family: var(--ff-head);
+  font-size: 2.25rem;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+.leftDivider {
+  width: 48px; height: 3px;
+  background: var(--gold);
+  border-radius: 2px;
+  margin-bottom: 20px;
+}
+.leftFeatures {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.leftFeatures li {
+  font-size: 0.875rem;
+  color: rgba(255,255,255,.55);
+  line-height: 1.6;
+}
+.leftStats {
+  display: flex;
+  gap: 24px;
+  margin-top: 32px;
+}
+.statItem {
+  display: flex;
+  flex-direction: column;
+}
+.statNum {
+  font-family: var(--ff-head);
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+.statLbl {
+  font-size: 0.6875rem;
+  color: rgba(255,255,255,.4);
+  margin-top: 2px;
+}
+
+/* ── Auth Card ── */
+.card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  width: 440px;
+  max-width: 95vw;
+  box-shadow: 0 24px 80px rgba(0,0,0,.38);
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+.card.admin {
+  width: 420px;
+}
+.cardTop {
+  background: var(--forest);
+  padding: 28px 36px 24px;
+  text-align: center;
+}
+.cardTop.admin {
+  background: linear-gradient(135deg, #1B2A1F, var(--dark));
+  border-bottom: 3px solid var(--terra);
+}
+.cardLogo {
+  font-family: var(--ff-head);
+  font-size: 1.25rem;
+  color: var(--gold);
+}
+.cardLogo.admin { color: var(--terra); }
+.cardLogoSub {
+  font-size: 0.6875rem;
+  color: rgba(255,255,255,.45);
+  display: block;
+  font-family: var(--ff-body);
+  font-weight: 300;
+  margin-top: 3px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.adminIcon {
+  width: 40px; height: 40px;
+  background: rgba(184,90,42,.2);
+  border: 1.5px solid var(--terra);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.125rem;
+}
+.cardBody { padding: 28px 36px; }
+.cardTitle {
+  font-family: var(--ff-head);
+  font-size: 1.375rem;
+  color: var(--forest);
+  margin-bottom: 5px;
+}
+.cardSub {
+  font-size: 0.8125rem;
+  color: var(--gray);
+  margin-bottom: 22px;
+}
+.rememberRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.checkLabel {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.75rem; color: var(--gray); cursor: pointer;
+}
+.forgotLink {
+  font-size: 0.75rem;
+  color: var(--light);
+  font-weight: 600;
+  text-decoration: none;
+}
+.divider {
+  text-align: center;
+  margin: 14px 0;
+  position: relative;
+}
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 1px;
+  background: var(--border);
+}
+.divider span {
+  background: #fff;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  color: var(--gray-lt);
+  position: relative;
+}
+.authLink {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: var(--gray);
+}
+.authLink a { color: var(--light); font-weight: 600; }
+.adminLink {
+  margin-top: 12px;
+  text-align: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.adminLink a { font-size: 0.75rem; color: var(--gray); }
+.adminLink strong { color: var(--terra); }
+.securityBadge {
+  background: #fef3e8;
+  border: 1px solid #f5cba7;
+  border-radius: 8px;
+  padding: 9px 13px;
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 18px;
+  font-size: 0.75rem;
+  color: #7d3c08;
+  font-weight: 600;
+}
+.auditNote {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--off-white);
+  border-radius: 8px;
+  font-size: 0.6875rem;
+  color: var(--gray);
+  line-height: 1.7;
+}
+/* OTP */
+.otpLabel {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--gray-dk);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  display: block;
+  margin-bottom: 8px;
+}
+.otpRow { display: flex; gap: 8px; justify-content: center; }
+.otpInput {
+  width: 42px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  border: 1.5px solid rgba(184,90,42,.3);
+  border-radius: var(--radius-sm);
+  padding: 10px 0;
+  background: var(--off-white);
+  outline: none;
+  transition: var(--transition);
+  font-family: var(--ff-mono);
+}
+.otpInput:focus { border-color: var(--terra); background: #fff; }
+.otpHint {
+  font-size: 0.6875rem;
+  color: var(--gray-lt);
+  margin-top: 6px;
+  display: block;
+}
+/* Register */
+.roleGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.roleCard {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.roleCard:hover { border-color: var(--light); }
+.roleCard.selected { border-color: var(--forest); background: var(--off-white); }
+.roleIcon { font-size: 1.375rem; margin-bottom: 5px; }
+.roleName { font-size: 0.75rem; font-weight: 600; color: var(--forest); }
+.roleDesc { font-size: 0.625rem; color: var(--gray); margin-top: 2px; }
+.formRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+@media (max-width: 900px) {
+  .authBg { flex-direction: column; gap: 30px; }
+  .leftPanel { max-width: 100%; }
+  .leftStats { display: none; }
+}
+@media (max-width: 480px) {
+  .cardBody { padding: 20px; }
+  .formRow { grid-template-columns: 1fr; }
+}
