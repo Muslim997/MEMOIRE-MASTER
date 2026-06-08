@@ -1,5 +1,4 @@
-const Recommandation =
-require('../models/recommandation.model');
+const Recommandation = require('../models/recommandation.model');
 
 exports.createRecommandation =
 async (req, res) => {
