@@ -1,0 +1,32 @@
+version: "3.9"
+
+# ──────────────────────────────────────────────────────────────────────
+# Extrait à intégrer dans le docker-compose.yml global d'AGRI-INTEL IA
+# Ajoutez ce service dans la section "services:" de votre compose
+# principal, aux côtés de l'API Gateway, Auth Service, Climat Service,
+# Market Service, Alert Service, PostgreSQL et Redis.
+# ──────────────────────────────────────────────────────────────────────
+services:
+  ai-service:
+    build: ./ai-service
+    container_name: agri_ai_service
+    ports:
+      - "4003:4003"
+    environment:
+      DATABASE_URL: postgresql://agri_user:${DB_PASSWORD}@postgres:5432/agri_intel_ia
+      REDIS_URL: redis://redis:6379/0
+      AI_SERVICE_PORT: 4003
+    volumes:
+      - ./ai-service/models:/app/models
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - agri_network
+    restart: unless-stopped
+
+networks:
+  agri_network:
+    external: true

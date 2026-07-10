@@ -1,0 +1,191 @@
+{
+  "version_pipeline": "v3.0",
+  "methodologie_generale": "Validation croisée 5-fold sur l'intégralité des observations pour l'évaluation, puis réentraînement du modèle final sur 100% des observations pour la production.",
+  "tous_modeles_valides": true,
+  "modeles": {
+    "random_forest_rendement": {
+      "modele": "RandomForestRegressor",
+      "version": "v3",
+      "methodologie": "5-fold CV pour évaluation + entraînement final sur 100% des données",
+      "cible": "rendement_t_ha",
+      "features": [
+        "cal_maturite_topt_min",
+        "cal_recolte_topt_min",
+        "surface_cultivee_ha",
+        "cal_maturite_topt_max",
+        "cal_bulbaison_topt_max",
+        "semis_enc",
+        "recolte_enc",
+        "cal_semis_topt_max",
+        "cal_semis_topt_min",
+        "cal_bulbaison_topt_min",
+        "latitude",
+        "etp_min_dec",
+        "vent_max_jan",
+        "tmin_jan",
+        "tmax_dec",
+        "tmin_nov",
+        "vent_dec",
+        "tmin_bulbaison",
+        "etc_bulbaison_mm",
+        "hygro_sol_moy_pct"
+      ],
+      "hyperparametres": {
+        "max_depth": 8,
+        "max_features": 0.6,
+        "min_samples_leaf": 2,
+        "n_estimators": 100
+      },
+      "mae": 2.557,
+      "mae_std": 0.1735,
+      "r2": 0.6221,
+      "r2_std": 0.0889,
+      "rmse": 3.1896,
+      "rmse_std": 0.2721,
+      "mae_par_pli": [
+        2.7057,
+        2.5963,
+        2.4313,
+        2.2923,
+        2.7592
+      ],
+      "r2_par_pli": [
+        0.6658,
+        0.5751,
+        0.6151,
+        0.7601,
+        0.4943
+      ],
+      "importance_variables": {
+        "surface_cultivee_ha": 0.0791,
+        "semis_enc": 0.0699,
+        "cal_maturite_topt_max": 0.0689,
+        "cal_recolte_topt_min": 0.0639,
+        "latitude": 0.063,
+        "cal_maturite_topt_min": 0.0598,
+        "tmin_jan": 0.059,
+        "recolte_enc": 0.0585,
+        "cal_bulbaison_topt_min": 0.0538,
+        "cal_semis_topt_max": 0.0478,
+        "tmax_dec": 0.0478,
+        "etp_min_dec": 0.0473,
+        "tmin_bulbaison": 0.046,
+        "vent_max_jan": 0.0452,
+        "tmin_nov": 0.0425,
+        "vent_dec": 0.0374,
+        "cal_bulbaison_topt_max": 0.0366,
+        "etc_bulbaison_mm": 0.0359,
+        "cal_semis_topt_min": 0.0234,
+        "hygro_sol_moy_pct": 0.0141
+      },
+      "n_observations_total": 272,
+      "n_observations_entrainement_final": 272,
+      "date_entrainement": "2026-06-19T09:59:01.018149",
+      "pluviometrie": false,
+      "valide": true
+    },
+    "gradient_boosting_semis": {
+      "modele": "GradientBoostingClassifier",
+      "version": "v2",
+      "methodologie": "5-fold Stratified CV (out-of-fold) pour évaluation + entraînement final sur 100% des données",
+      "cible": "score_semis_optimal",
+      "features": [
+        "tmax_nov",
+        "etp_nov",
+        "tmoy_moy_saison",
+        "vent_moy_saison",
+        "amplitude_thermique_moy",
+        "zone_enc"
+      ],
+      "classes": {
+        "0": "NON_RECOMMANDE",
+        "1": "RISQUE",
+        "2": "ACCEPTABLE",
+        "3": "OPTIMAL"
+      },
+      "f1_score": 1.0,
+      "auc_roc": null,
+      "accuracy": 1.0,
+      "n_observations_total": 272,
+      "n_observations_entrainement_final": 272,
+      "date_entrainement": "2026-06-19T09:59:01.896818",
+      "pluviometrie": false,
+      "valide": true
+    },
+    "kmeans_zones": {
+      "modele": "KMeans",
+      "version": "v2",
+      "methodologie": "Clustering au niveau observation (272 lignes) + profil de zone par vote majoritaire",
+      "k": 5,
+      "features": [
+        "tmoy_moy_saison",
+        "etp_moy_jour_saison_mm",
+        "argile_moy_profil",
+        "rendement_t_ha",
+        "latitude"
+      ],
+      "silhouette_score": 0.5296,
+      "n_observations_total": 272,
+      "profils_clusters": {
+        "0": {
+          "zones_representees": [
+            "Dagana",
+            "Richard-Toll",
+            "Saint-Louis"
+          ],
+          "n_observations": 99,
+          "rendement_moyen": 24.63,
+          "etp_moy_j": 7.86
+        },
+        "1": {
+          "zones_representees": [
+            "Tambacounda"
+          ],
+          "n_observations": 34,
+          "rendement_moyen": 14.39,
+          "etp_moy_j": 7.83
+        },
+        "2": {
+          "zones_representees": [
+            "Kaolack"
+          ],
+          "n_observations": 34,
+          "rendement_moyen": 15.6,
+          "etp_moy_j": 6.95
+        },
+        "3": {
+          "zones_representees": [
+            "Louga",
+            "Thiès"
+          ],
+          "n_observations": 68,
+          "rendement_moyen": 16.56,
+          "etp_moy_j": 6.68
+        },
+        "4": {
+          "zones_representees": [
+            "Podor",
+            "Richard-Toll"
+          ],
+          "n_observations": 37,
+          "rendement_moyen": 21.11,
+          "etp_moy_j": 8.31
+        }
+      },
+      "zone_vers_cluster": {
+        "Dagana": 0,
+        "Kaolack": 2,
+        "Louga": 3,
+        "Podor": 4,
+        "Richard-Toll": 0,
+        "Saint-Louis": 0,
+        "Tambacounda": 1,
+        "Thiès": 3
+      },
+      "date_entrainement": "2026-06-19T09:59:01.948008",
+      "pluviometrie": false,
+      "valide": true
+    }
+  },
+  "pluviometrie_verifiee": "AUCUNE — saison sèche Sénégal"
+}

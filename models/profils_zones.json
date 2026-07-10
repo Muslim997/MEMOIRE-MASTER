@@ -1,0 +1,58 @@
+{
+  "clusters": {
+    "0": {
+      "zones_representees": [
+        "Dagana",
+        "Richard-Toll",
+        "Saint-Louis"
+      ],
+      "n_observations": 99,
+      "rendement_moyen": 24.63,
+      "etp_moy_j": 7.86
+    },
+    "1": {
+      "zones_representees": [
+        "Tambacounda"
+      ],
+      "n_observations": 34,
+      "rendement_moyen": 14.39,
+      "etp_moy_j": 7.83
+    },
+    "2": {
+      "zones_representees": [
+        "Kaolack"
+      ],
+      "n_observations": 34,
+      "rendement_moyen": 15.6,
+      "etp_moy_j": 6.95
+    },
+    "3": {
+      "zones_representees": [
+        "Louga",
+        "Thiès"
+      ],
+      "n_observations": 68,
+      "rendement_moyen": 16.56,
+      "etp_moy_j": 6.68
+    },
+    "4": {
+      "zones_representees": [
+        "Podor",
+        "Richard-Toll"
+      ],
+      "n_observations": 37,
+      "rendement_moyen": 21.11,
+      "etp_moy_j": 8.31
+    }
+  },
+  "zone_vers_cluster": {
+    "Dagana": 0,
+    "Kaolack": 2,
+    "Louga": 3,
+    "Podor": 4,
+    "Richard-Toll": 0,
+    "Saint-Louis": 0,
+    "Tambacounda": 1,
+    "Thiès": 3
+  }
+}
