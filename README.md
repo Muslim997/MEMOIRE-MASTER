@@ -1,11 +1,11 @@
-# 🌿 AGRI-INTEL IA — Frontend React
+AGRI-INTEL IA — Frontend React
 
 > Plateforme intelligente d'aide à la décision agricole pour les producteurs d'oignon du Sénégal  
 > Mémoire de Master — Ingénierie Logicielle 2025 — Ngor SENE
 
 ---
 
-## 🏗️ Architecture Microservices
+Architecture Microservices
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -34,7 +34,7 @@ SERVICE    SERVICE    SERVICE    SERVICE     SERVICE
 
 ---
 
-## 📁 Structure du projet
+Structure du projet
 
 ```
 agri-intel-ia/
@@ -78,22 +78,21 @@ agri-intel-ia/
     └── ARCHITECTURE.md
 ```
 
----
 
-## 🚀 Installation & Démarrage
+Installation & Démarrage
 
-### Prérequis
+Prérequis
 - Node.js >= 18.x
 - npm >= 9.x
 
-### 1. Cloner et installer
+Cloner et installer
 
 ```bash
 cd frontend
 npm install
 ```
 
-### 2. Configuration environnement
+Configuration environnement
 
 ```bash
 cp .env.example .env
@@ -105,14 +104,14 @@ REACT_APP_API_GATEWAY=http://localhost:4000
 REACT_APP_WEATHER_API_KEY=your_openweathermap_key
 ```
 
-### 3. Démarrer en développement
+Démarrer en développement
 
 ```bash
 npm start
 # Ouvre http://localhost:3000
 ```
 
-### 4. Build production
+Build production
 
 ```bash
 npm run build
@@ -121,7 +120,7 @@ npm run build
 
 ---
 
-## 🔑 Comptes de test (développement)
+Comptes de test (développement)
 
 | Rôle | Email | Mot de passe | OTP |
 |------|-------|-------------|-----|
@@ -130,9 +129,9 @@ npm run build
 
 ---
 
-## 📡 Services & Endpoints
+Services & Endpoints
 
-### Auth Service (:4001)
+Auth Service (:4001)
 ```
 POST /auth/login          → Connexion producteur (JWT)
 POST /auth/admin/login    → Connexion admin (JWT + OTP)
@@ -141,7 +140,7 @@ GET  /auth/me             → Profil utilisateur connecté
 POST /auth/logout         → Déconnexion
 ```
 
-### Climat Service (:4002)
+Climat Service (:4002)
 ```
 GET  /climat/current?zone=Thiès        → T°, vent, ETP, hygro air
 GET  /climat/forecast?zone=Thiès&days=7 → Prévisions 7 jours
@@ -153,11 +152,11 @@ GET  /climat/historique/etp            → Historique ETP 30 jours
 GET  /climat/historique/hygro-sol/:pid → Historique hygro sol
 ```
 
-> ⚠️ **PAS de pluviométrie** — La culture de l'oignon au Sénégal se fait en **saison sèche**  
+> PAS de pluviométrie — La culture de l'oignon au Sénégal se fait en saison sèche 
 > (novembre à mai). Les indicateurs utilisés sont :  
 > `température`, `évapotranspiration`, `hygrométrie du sol`, `vent`
 
-### AI/ML Service (:4003)
+AI/ML Service (:4003)
 ```
 GET  /ai/recommandations/:userId        → Recommandations IA
 POST /ai/recommandations/:id/apply      → Marquer comme appliquée
@@ -173,7 +172,7 @@ GET  /parcelles/:id/bilan-eau           → Bilan hydrique (mm consommés/total)
 GET  /parcelles/:id/cycle               → Stade phénologique actuel
 ```
 
-### Market Service (:4004)
+Market Service (:4004)
 ```
 GET  /marche/prix?culture=oignon        → Prix actuels par marché
 GET  /marche/historique?mois=6          → Historique 6 mois
@@ -182,7 +181,7 @@ GET  /marche/recomm-vente/:pid          → Recommandation période vente IA
 GET  /marche/strategie/:pid             → Stratégie d'écoulement optimale
 ```
 
-### Alert Service (:4005)
+Alert Service (:4005)
 ```
 GET  /alertes                           → Toutes les alertes
 GET  /alertes/actives                   → Alertes non traitées
@@ -196,7 +195,7 @@ Seuils d'alerte configurés :
   - vent > 35km/h          → Alerte vent fort (NORMALE)
 ```
 
-### Admin Service (:4001)
+Admin Service (:4001)
 ```
 GET    /admin/dashboard                 → Stats globales
 GET    /admin/users                     → Liste utilisateurs (paginated)
@@ -213,7 +212,7 @@ GET    /admin/sante                     → Santé système
 
 ---
 
-## 🤖 Modèles IA
+Modèles IA
 
 | Modèle | Type | Variables | Métrique |
 |--------|------|-----------|---------|
@@ -221,11 +220,11 @@ GET    /admin/sante                     → Santé système
 | Semis optimal | Classification (Gradient Boosting) | T° moy., ETP, Vent, Calendrier DAPSA | F1-score : 0.87 |
 | Profil de zone | Clustering (K-Means k=5) | T°, ETP, Sol, Rendement historique | Silhouette : 0.72 |
 
-**Formule irrigation** : `ETc = ETP × Kc` avec `Kc(oignon) = 0.85`
+Formule irrigation : `ETc = ETP × Kc` avec `Kc(oignon) = 0.85`
 
 ---
 
-## 🎨 Design System
+Design System
 
 | Variable | Valeur | Usage |
 |----------|--------|-------|
@@ -239,7 +238,7 @@ GET    /admin/sante                     → Santé système
 
 ---
 
-## 🧩 Bibliothèques utilisées
+Bibliothèques utilisées
 
 | Bibliothèque | Version | Usage |
 |-------------|---------|-------|
@@ -257,20 +256,20 @@ GET    /admin/sante                     → Santé système
 
 ---
 
-## 👤 Rôles et accès
+Rôles et accès
 
 | Rôle | Accès | Routes |
 |------|-------|--------|
-| **Producteur** | Dashboard, Climat, Recommandations, Alertes, Parcelles, Prévision IA, Marché, Profil | `/dashboard`, `/climat`, ... |
-| **Conseiller** | Mêmes droits que producteur + vue multi-parcelles | Idem |
-| **Superviseur** | Vue régionale | Routes à définir |
-| **Admin** | Gestion complète plateforme | `/admin`, `/admin/*` |
+| Producteur | Dashboard, Climat, Recommandations, Alertes, Parcelles, Prévision IA, Marché, Profil | `/dashboard`, `/climat`, ... |
+| Conseiller | Mêmes droits que producteur + vue multi-parcelles | Idem |
+| Superviseur | Vue régionale | Routes à définir |
+| Admin | Gestion complète plateforme | `/admin`, `/admin/*` |
 
 ---
 
-## 📝 Auteur
+Auteur
 
-**Ngor SENE**  
+Ngor SENE  
 Master Ingénierie Logicielle — 2025  
-Université du Numérique de Cheikh Hamidou Kane (UNC)  
+Université du Numérique de Cheikh Hamidou Kane (UNCHK)  
 ngor.sene1@unchk.edu.sn
