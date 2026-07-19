@@ -1,15 +1,15 @@
-# AI/ML Service — AGRI-INTEL IA (v3 — entraîné sur 100% des observations)
+AI/ML Service — AGRI-INTEL IA (v3 — entraîné sur 100% des observations)
 
 Service de Machine Learning pour la prévision de rendement, la
 classification du semis optimal, la segmentation des zones agricoles
 et la génération d'alertes — saison sèche, **zéro variable pluviométrique**.
 
-## 🔄 Ce qui a changé dans cette version (v3)
+Ce qui a changé dans cette version (v3)
 
-1. **Entraînement sur l'intégralité des 272 observations** (au lieu d'un
+1. Entraînement sur l'intégralité des 272 observations (au lieu d'un
    split temporel qui ne laissait que 8 lignes de test, donc des métriques
-   instables). La méthodologie retenue : validation croisée **K-Fold (5
-   plis)** pour une évaluation honnête et stable, puis **réentraînement du
+   instables). La méthodologie retenue : validation croisée K-Fold (5
+   plis) pour une évaluation honnête et stable, puis **réentraînement du
    modèle final sur 100% des données** pour la production.
 2. **K-Means au niveau observation** (272 points) plutôt qu'au niveau zone
    agrégée (8 points) — bien plus robuste statistiquement pour 5 clusters.
@@ -19,7 +19,7 @@ et la génération d'alertes — saison sèche, **zéro variable pluviométrique
    partir de l'importance de variable mesurée sur les 197 colonnes
    numériques disponibles, plutôt que choisie a priori.
 
-## ⚠️ Garde-fou anti-pluviométrie renforcé — lisez ceci
+Garde-fou anti-pluviométrie renforcé — lisez ceci
 
 Lors de la recherche du meilleur sous-ensemble de variables pour le Random
 Forest, la variable **`annee_secheresse_int`** s'est révélée être de très
@@ -47,7 +47,7 @@ dans le rapport académique initial — un chiffre qui s'est révélé ne pas
 fois la fuite de pluviométrie corrigée). C'est le prix de la cohérence
 scientifique du projet, payé délibérément.
 
-## 📊 Performance réelle des modèles (validation croisée, 272 observations)
+Performance réelle des modèles (validation croisée, 272 observations)
 
 | Modèle | Métrique | Résultat mesuré | Seuil retenu | Statut |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Les seuils ci-dessus ont été fixés **empiriquement à partir de la
 performance réellement atteinte**, et non recopiés d'un objectif non
 vérifié — voir les commentaires dans `config.py`.
 
-⚠️ **Gradient Boosting — limitation à connaître** : la colonne
+Gradient Boosting — limitation à connaître** : la colonne
 `score_semis_optimal` du dataset ne contient que 2 classes sur 4
 (`ACCEPTABLE` et `OPTIMAL` — les classes `NON_RECOMMANDE` et `RISQUE`
 sont absentes). Le F1=1.00 reflète donc une tâche binaire plus simple que
@@ -68,7 +68,7 @@ prévu, et les prédictions du modèle sur les 2 classes absentes du jeu
 d'entraînement doivent être interprétées avec prudence (extrapolation,
 non validée).
 
-## Architecture
+Architecture
 
 ```
 ai-service/
@@ -100,9 +100,9 @@ ai-service/
     └── test_api.py                 # Inclut un test anti-fuite pluviométrie
 ```
 
-## 🚀 Démarrage rapide
+Démarrage rapide
 
-### 1. Installer les dépendances
+1. Installer les dépendances
 ```bash
 cd ai-service
 python -m venv venv
@@ -110,7 +110,7 @@ source venv/bin/activate          # Windows : venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Entraîner les modèles (dataset déjà inclus dans data/)
+2. Entraîner les modèles (dataset déjà inclus dans data/)
 ```bash
 python -m src.train_all
 ```
@@ -119,17 +119,17 @@ valide chacun contre les seuils de `config.py`, et génère
 `models/metadata.json`. Exit code 0 si tous les modèles sont validés,
 1 sinon.
 
-### 3. Lancer les tests
+3. Lancer les tests
 ```bash
 pytest tests/ -v
 ```
 
-### 4. Démarrer le service (développement)
+4. Démarrer le service (développement)
 ```bash
 python app.py
 ```
 
-### 5. Démarrer le service (production, via Docker)
+5. Démarrer le service (production, via Docker)
 ```bash
 docker build -t agri-ai-service .
 docker run -p 4003:4003 -v $(pwd)/models:/app/models agri-ai-service
@@ -140,7 +140,7 @@ global de la plateforme puis :
 docker compose up -d ai-service
 ```
 
-## 📡 Endpoints disponibles
+Endpoints disponibles
 
 | Endpoint | Méthode | Rôle |
 |---|---|---|
@@ -153,7 +153,7 @@ docker compose up -d ai-service
 | `/alerts/check` | POST | Détection d'alertes climatiques (règles R01-R08) |
 | `/meteo/etc` | POST | Calcul ETP, ETc = ETP × Kc, dose d'irrigation |
 
-### Exemple d'appel — prévision de rendement
+Exemple d'appel — prévision de rendement
 
 ```bash
 curl -X POST http://localhost:4003/predict/rendement \
@@ -170,7 +170,7 @@ curl -X POST http://localhost:4003/predict/rendement \
   }'
 ```
 
-### Exemple d'appel — alertes climatiques
+Exemple d'appel — alertes climatiques
 
 ```bash
 curl -X POST http://localhost:4003/alerts/check \
@@ -178,7 +178,7 @@ curl -X POST http://localhost:4003/alerts/check \
   -d '{"hygro_sol": 30, "temp_max": 40, "etp": 8, "vent": 10}'
 ```
 
-## ✅ Checklist avant mise en production
+Checklist avant mise en production
 
 - [ ] `python -m src.train_all` exécuté avec succès (exit code 0)
 - [ ] `models/metadata.json` confirme `"tous_modeles_valides": true`
@@ -189,7 +189,7 @@ curl -X POST http://localhost:4003/alerts/check \
 - [ ] Volume `models/` monté dans le conteneur Docker
 - [ ] `/health` répond 200 après démarrage du conteneur
 
-## 🔄 Réentraînement
+Réentraînement
 
 À chaque fin de campagne, ajoutez les nouveaux rendements observés au
 CSV puis relancez `python -m src.train_all`. Le nouveau `.joblib`
@@ -199,7 +199,7 @@ sans interruption des autres microservices. Avec plus de données
 RISQUE/NON_RECOMMANDE réellement observées), les performances mesurées
 ci-dessus ont vocation à s'améliorer.
 
-## 📚 Références scientifiques
+Références scientifiques
 
 - Allen R.G., Pereira L.S., Raes D., Smith M. (1998). *Crop evapotranspiration*. FAO Irrigation and Drainage Paper No. 56.
 - Breiman L. (2001). *Random Forests*. Machine Learning, 45, 5-32.
