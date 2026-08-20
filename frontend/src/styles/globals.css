@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ═══════════════════════════════════════
+   AGRI-INTEL IA — Design System
+   Palette : Vert forêt + Or saharien
+   ═══════════════════════════════════════ */
+:root {
+  --forest:    #1B3A1F;
+  --dark:      #0D1F12;
+  --mid:       #2C5830;
+  --light:     #3D7840;
+  --moss:      #5C8A3E;
+  --gold:      #C8A435;
+  --gold-lt:   #E8C85A;
+  --terra:     #B85A2A;
+  --sky:       #3A7FB5;
+  --teal:      #0D7A6E;
+  --white:     #FFFFFF;
+  --off-white: #F5F7F0;
+  --cream:     #EEF0E5;
+  --gray:      #6B7A65;
+  --gray-lt:   #A8B8A0;
+  --gray-dk:   #3A4A35;
+  --border:    #D4DED0;
+  --success:   #27AE60;
+  --warning:   #E67E22;
+  --danger:    #C0392B;
+  --info:      #2980B9;
+  /* Indicateurs hydriques (saison sèche) */
+  --irrig:     #0D7A6E;
+  --evapo:     #E8961A;
+  --hygro:     #5C8A3E;
+  --stress:    #B85A2A;
+  /* Layout */
+  --sidebar-w: 248px;
+  --header-h:  66px;
+  --radius:    12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --shadow:    0 2px 16px rgba(27,58,31,.10);
+  --shadow-md: 0 8px 32px rgba(27,58,31,.14);
+  /* Fonts */
+  --ff-head: 'Playfair Display', Georgia, serif;
+  --ff-body: 'DM Sans', system-ui, sans-serif;
+  --ff-mono: 'JetBrains Mono', monospace;
+  --transition: all 0.2s ease;
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--ff-body);
+  background: var(--off-white);
+  color: var(--gray-dk);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+h1,h2,h3,h4 { font-family: var(--ff-head); color: var(--forest); }
+code,pre { font-family: var(--ff-mono); }
+a { color: var(--light); text-decoration: none; }
+button { cursor: pointer; font-family: var(--ff-body); }
+input,select,textarea { font-family: var(--ff-body); font-size: 0.875rem; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--gray-lt); border-radius: 3px; }
+
+/* Utilitaires */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.mt { margin-top: 16px; }
+.mt-sm { margin-top: 8px; }
+.text-success { color: var(--success); }
+.text-danger  { color: var(--danger); }
+.text-gold    { color: var(--gold); }
+.text-gray    { color: var(--gray); }
+
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; }
+}
