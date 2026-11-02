@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
@@ -10,18 +10,7 @@ export default function RegisterPage() {
   const { register: authRegister } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [otp, setOtp] = useState(['','','','','','']);
-  const otpRefs = useRef([]);
   const { register, handleSubmit, formState:{ errors } } = useForm();
-
-  const handleOtp = (i, val) => {
-    if (!/^\d*$/.test(val)) return;
-    const next = [...otp]; next[i] = val; setOtp(next);
-    if (val && i < 5) otpRefs.current[i+1]?.focus();
-  };
-  const handleOtpKey = (i, e) => {
-    if (e.key==='Backspace' && !otp[i] && i>0) otpRefs.current[i-1]?.focus();
-  };
 
   const onSubmit = async (data) => {
     console.log("ON SUBMIT");

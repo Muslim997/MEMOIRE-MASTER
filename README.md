@@ -126,7 +126,7 @@ Comptes de test (développement)
 | Rôle | Email | Mot de passe | OTP |
 |------|-------|-------------|-----|
 | Producteur | `mamadou@test.sn` | `password123` | — |
-| Admin | `admin@agri-intel.sn` | `admin123!` | `123456` |
+| Admin | `admin@agriintel.com` | `admin123!` | — |
 
 ---
 

@@ -15,7 +15,7 @@ import toast from 'react-hot-toast';
  └─────────────────────────────────────────────────┘
 */
 
-const GATEWAY = process.env.REACT_APP_API_GATEWAY || 'http://localhost:3000/api';
+const GATEWAY = process.env.REACT_APP_API_GATEWAY || 'http://localhost:4000/api';
 
 const api = axios.create({
   baseURL: GATEWAY,

@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { useForm } from 'react-hook-form';
 import AppLayout from '../layout/AppLayout';
 import { Card, CardHeader, CardBody, StatCard, Badge, Button, Input, Select, Textarea, Table, Tabs, Toggle, ProgressBar, Spinner, EmptyState } from '../ui';
-import { useAdminDashboard, useAdminStats, useAdminUsers, useAdminRegles, useAdminRapports, useSanteSysteme, useCreateRegle, useToggleRegle, useDeleteUser } from '../../hooks/useData';
+import { useAdminDashboard, useAdminStats, useAdminUsers, useAdminRegles, useAdminRapports, useSanteSysteme, useCreateRegle, useToggleRegle, useDeleteUser, useCreateUser, useUpdateUser } from '../../hooks/useData';
 
 /* ══════════════ ADMIN DASHBOARD ══════════════ */
 export function AdminDashboardPage() {
@@ -160,29 +160,23 @@ export function AdminUsersPage() {
         </CardBody>
       </Card>
 
-      {/* Modal de confirmation */}
+      {/* Modal de confirmation suppression */}
       {userToDelete && (
-        <Card style={{ marginTop:16, border:'2px solid var(--danger)', background:'#FFF5F5' }}>
-          <CardBody>
-            <div style={{ marginBottom:16 }}>
-              <div style={{ fontSize:'1rem', fontWeight:600, color:'var(--danger)', marginBottom:8 }}>
-                ⚠️ Confirmer la suppression
-              </div>
-              <div style={{ color:'var(--gray)' }}>
-                Êtes-vous sûr de vouloir supprimer <strong>{userToDeleteInfo?.prenom} {userToDeleteInfo?.nom}</strong> ({userToDeleteInfo?.email}) ? 
-                Cette action est irréversible.
-              </div>
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.5)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <div style={{ background:'#fff', borderRadius:12, padding:28, maxWidth:420, width:'90%', boxShadow:'0 20px 60px rgba(0,0,0,.3)' }}>
+            <div style={{ fontSize:'2rem', textAlign:'center', marginBottom:12 }}>🗑️</div>
+            <div style={{ fontSize:'1rem', fontWeight:700, color:'var(--danger)', textAlign:'center', marginBottom:8 }}>Confirmer la suppression</div>
+            <div style={{ fontSize:'0.875rem', color:'var(--gray)', textAlign:'center', marginBottom:20 }}>
+              Supprimer <strong>{userToDeleteInfo?.prenom} {userToDeleteInfo?.nom}</strong> ?<br/>
+              <span style={{ fontSize:'0.75rem' }}>{userToDeleteInfo?.email}</span><br/>
+              <span style={{ color:'var(--danger)', fontSize:'0.75rem' }}>Cette action est irréversible.</span>
             </div>
-            <div style={{ display:'flex', gap:8 }}>
-              <Button variant="danger" onClick={confirmDelete} loading={deleteMutation.isPending}>
-                🗑️ Supprimer définitivement
-              </Button>
-              <Button variant="ghost" onClick={cancelDelete} disabled={deleteMutation.isPending}>
-                Annuler
-              </Button>
+            <div style={{ display:'flex', gap:8, justifyContent:'center' }}>
+              <Button variant="danger" onClick={confirmDelete} loading={deleteMutation.isPending}>Supprimer</Button>
+              <Button variant="ghost" onClick={cancelDelete} disabled={deleteMutation.isPending}>Annuler</Button>
             </div>
-          </CardBody>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Pagination */}
@@ -256,7 +250,106 @@ export function AdminReglesPage() {
   );
 }
 
-/* ══════════════ RAPPORTS & STATS ══════════════ */
+/* ══════════════ CONFIGURATION IA ══════════════ */
+export function AdminIAPage() {
+  const MODELES = [
+    { nom:'Régression — Prévision Rendement', type:'Random Forest', version:'v2.3', statut:'actif', perf:'MAE : 0.42 t/ha · R² : 0.89', dernierEntrainement:'01 Avr. 2025', couleur:'var(--success)' },
+    { nom:'Classification — Semis Optimal', type:'Gradient Boosting', version:'v1.8', statut:'actif', perf:'F1 : 0.87 · AUC : 0.92', dernierEntrainement:'15 Mar. 2025', couleur:'var(--success)' },
+    { nom:'Clustering — Segmentation Zones', type:'K-Means (k=5)', version:'v1.2', statut:'actif', perf:'Silhouette : 0.72', dernierEntrainement:'01 Mar. 2025', couleur:'var(--gold)' },
+  ];
+  const PARAMS = [
+    { label:'Kc oignon (coefficient cultural)', valeur:'0.85', unite:'', editable:true },
+    { label:'Seuil stress hydrique', valeur:'45', unite:'%', editable:true },
+    { label:'Seuil canicule', valeur:'38', unite:'°C', editable:true },
+    { label:'Seuil ETP élevée', valeur:'7', unite:'mm/j', editable:true },
+    { label:'Seuil vent fort', valeur:'35', unite:'km/h', editable:true },
+    { label:'Fréquence évaluation règles', valeur:'60', unite:'min', editable:true },
+  ];
+  return (
+    <AppLayout isAdmin title="🧠 Configuration IA & Modèles ML" subtitle="Paramètres des modèles scikit-learn · Variables : T°, ETP, Hygro. sol, Vent">
+      <div style={{ background:'#EFF6FF', border:'1px solid #BFDBFE', borderRadius:8, padding:'10px 14px', fontSize:'0.8125rem', color:'#1E40AF', fontWeight:600, marginBottom:16 }}>
+        🤖 Modèles entraînés sur données sénégalaises · Saison sèche uniquement · Variables : T°, Évapotranspiration, Hygrométrie sol, Vent — <strong>jamais la pluviométrie</strong>
+      </div>
+
+      <Card style={{ marginBottom:16 }}>
+        <CardHeader title="📊 Modèles actifs" />
+        <CardBody style={{ padding:0 }}>
+          <Table
+            headers={['Modèle','Type','Version','Performance','Dernier entraînement','Statut']}
+            rows={MODELES.map(m=>[
+              <strong>{m.nom}</strong>,
+              <span style={{ fontFamily:'var(--ff-mono)', fontSize:'0.75rem' }}>{m.type}</span>,
+              <Badge variant="gray">{m.version}</Badge>,
+              <span style={{ fontSize:'0.75rem', color:m.couleur, fontWeight:600 }}>{m.perf}</span>,
+              m.dernierEntrainement,
+              <Badge variant="success" dot>{m.statut}</Badge>,
+            ])}
+          />
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="⚙️ Paramètres du moteur de décision" action={<Button size="sm" variant="gold">💾 Sauvegarder</Button>} />
+        <CardBody>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:12 }}>
+            {PARAMS.map((p,i)=>(
+              <div key={i} style={{ background:'var(--off-white)', borderRadius:8, padding:12 }}>
+                <div style={{ fontSize:'0.6875rem', color:'var(--gray)', textTransform:'uppercase', letterSpacing:.5, marginBottom:6 }}>{p.label}</div>
+                <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+                  <input defaultValue={p.valeur} style={{ width:'70px', padding:'6px 10px', border:'1.5px solid var(--border)', borderRadius:6, fontSize:'0.9375rem', fontWeight:700, color:'var(--forest)', background:'#fff', outline:'none', textAlign:'center' }} />
+                  {p.unite && <span style={{ fontSize:'0.8125rem', color:'var(--gray)', fontWeight:600 }}>{p.unite}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardBody>
+      </Card>
+    </AppLayout>
+  );
+}
+
+/* ══════════════ SANTÉ SYSTÈME ══════════════ */
+export function AdminSantePage() {
+  const { data:sante } = useSanteSysteme();
+  const SERVICES = [
+    { name:'🌐 API OpenWeatherMap', status:'ok', pct:100, latence:'142ms', appels:'1 247/j' },
+    { name:'🧠 Module IA (Python/Flask)', status:'ok', pct:98, latence:'380ms', appels:'847/j' },
+    { name:'🗄️ Base PostgreSQL', status:'ok', pct:100, latence:'8ms', appels:'12 450/j' },
+    { name:'📡 Service notifications', status:'ok', pct:95, latence:'210ms', appels:'320/j' },
+    { name:'⏱ Planificateur CRON', status:'warn', pct:80, latence:'—', appels:'24/j' },
+    { name:'🔐 Redis (cache JWT)', status:'ok', pct:100, latence:'2ms', appels:'5 200/j' },
+  ];
+  const services = sante || SERVICES;
+  const nbOk = services.filter(s=>s.status==='ok').length;
+
+  return (
+    <AppLayout isAdmin title="🔧 Santé du Système" subtitle="Monitoring temps réel · Microservices · Mise à jour toutes les 60s">
+      <div className="grid-4" style={{ marginBottom:20 }}>
+        <StatCard icon="✅" value={`${nbOk}/${services.length}`} label="Services opérationnels" changeUp accentColor="var(--success)" />
+        <StatCard icon="⚡" value="142ms" label="Latence API Gateway" change="Excellent" changeUp accentColor="var(--sky)" />
+        <StatCard icon="📈" value="99.2%" label="Uptime 30 jours" changeUp accentColor="var(--forest)" />
+        <StatCard icon="📦" value="19 897" label="Requêtes aujourd'hui" accentColor="var(--gold)" />
+      </div>
+
+      <Card>
+        <CardHeader title="🔍 État des microservices" action={<Badge variant="success" dot>Système opérationnel</Badge>} />
+        <CardBody style={{ padding:0 }}>
+          <Table
+            headers={['Service','Statut','Disponibilité','Latence','Appels/jour']}
+            rows={services.map(s=>[
+              <strong>{s.name}</strong>,
+              <Badge variant={s.status==='ok'?'success':'warning'} dot>{s.status==='ok'?'Opérationnel':'Attention'}</Badge>,
+              <div style={{ minWidth:120 }}><ProgressBar value={s.pct} color={s.status==='ok'?'var(--success)':'var(--warning)'} /></div>,
+              <span style={{ fontFamily:'var(--ff-mono)', fontSize:'0.75rem' }}>{s.latence}</span>,
+              s.appels,
+            ])}
+          />
+        </CardBody>
+      </Card>
+    </AppLayout>
+  );
+}
+
 export function AdminRapportsPage() {
   const navigate = useNavigate();
   const { data:rapports } = useAdminRapports();

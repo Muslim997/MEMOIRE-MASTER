@@ -56,7 +56,7 @@ export const useStressHydrique = (pid) => useQuery({
 export const usePlanIrrigation = (pid) => useQuery({
   queryKey: ['plan-irrig', pid],
   queryFn: () => isDemoMode() ? Promise.resolve(MOCK_BESOIN_IRRIGATION) : climatService.getPlanIrrigation(pid),
-  enabled: true
+  enabled: !!pid
 });
 export const useHistoTemp = (zone, jours) => useQuery({
   queryKey: ['histo-temp', zone, jours],
@@ -87,28 +87,28 @@ export const useHistoHygro = (pid, jours) => useQuery({
 export const useRecommandations = (uid) => useQuery({
   queryKey: ['reco', uid],
   queryFn: () => isDemoMode() ? Promise.resolve(MOCK_RECOS) : aiService.getRecommandations(uid),
-  enabled: true,
+  enabled: !!uid,
   refetchInterval: 30 * 60 * 1000
 });
 export const usePrevisionRendement = (pid) => useQuery({
   queryKey: ['rend', pid],
   queryFn: () => isDemoMode() ? Promise.resolve(MOCK_PREVISION) : aiService.getPrevisionRendement(pid),
-  enabled: true
+  enabled: !!pid
 });
 export const useSemisOptimal = (pid) => useQuery({
   queryKey: ['semis', pid],
-  queryFn: () => isDemoMode() ? Promise.resolve({ date: '2025-12-15', zone: 'Thiès' }) : aiService.getSemisOptimal(pid),
-  enabled: true
+  queryFn: () => isDemoMode() ? Promise.resolve({ fenetre: '15 Mai – 15 Juin', confiance: 92 }) : aiService.getSemisOptimal(pid),
+  enabled: !!pid
 });
 export const useProfilZone = (zone) => useQuery({
   queryKey: ['profil', zone],
-  queryFn: () => isDemoMode() ? Promise.resolve({ cluster: 'semi-aride', caracteristiques: ['sol argileux', 'peu de pluviométrie'] }) : aiService.getProfilZone(zone),
+  queryFn: () => isDemoMode() ? Promise.resolve({ nom: 'Zone A', confiance: 72 }) : aiService.getProfilZone(zone),
   enabled: !!zone
 });
 export const useBesoinIrrigation = (pid) => useQuery({
   queryKey: ['besoin-irr', pid],
   queryFn: () => isDemoMode() ? Promise.resolve(MOCK_BESOIN_IRRIGATION) : aiService.getBesoinIrrigation(pid),
-  enabled: true
+  enabled: !!pid
 });
 
 export const useApplyReco = () => {
@@ -195,6 +195,13 @@ export const useAcquitterAlerte = () => {
 };
 
 /* ── ADMIN ── */
+export const useAdminUser = (id) => useQuery({
+  queryKey: ['admin-user', id],
+  queryFn: () => isDemoMode()
+    ? Promise.resolve(MOCK_ADMIN_USERS.find(u => u.id === Number(id)))
+    : adminService.getUserById(id),
+  enabled: !!id,
+});
 export const useAdminDashboard = () => useQuery({
   queryKey: ['admin-dash'],
   queryFn: () => isDemoMode() ? Promise.resolve(MOCK_ADMIN_STATS) : adminService.getDashboard()
@@ -205,7 +212,11 @@ export const useAdminStats = () => useQuery({
 });
 export const useAdminUsers = (params) => useQuery({
   queryKey: ['admin-users', params],
-  queryFn: () => isDemoMode() ? Promise.resolve(MOCK_ADMIN_USERS) : adminService.getUsers(params)
+  queryFn: async () => {
+    if (isDemoMode()) return MOCK_ADMIN_USERS;
+    const res = await adminService.getUsers(params);
+    return res.users || res;
+  }
 });
 export const useAdminRegles = () => useQuery({
   queryKey: ['admin-regles'],
@@ -220,7 +231,6 @@ export const useSanteSysteme = () => useQuery({
   queryFn: () => isDemoMode() ? Promise.resolve(MOCK_ADMIN_SANTE_SYSTEME) : adminService.getSanteSysteme(),
   refetchInterval: 60 * 1000
 });
-
 export const useCreateRegle = () => {
   const qc = useQueryClient();
   return useMutation({ mutationFn:adminService.createRegle, onSuccess:()=>{ qc.invalidateQueries({queryKey:['admin-regles']}); toast.success('Règle créée !'); }});
@@ -228,6 +238,22 @@ export const useCreateRegle = () => {
 export const useToggleRegle = () => {
   const qc = useQueryClient();
   return useMutation({ mutationFn:adminService.toggleRegle, onSuccess:()=>{ qc.invalidateQueries({queryKey:['admin-regles']}); }});
+};
+export const useCreateUser = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (d) => adminService.createUser(d),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-users'] }); toast.success('Utilisateur créé !'); },
+    onError: (err) => toast.error(err?.response?.data?.message || 'Erreur lors de la création'),
+  });
+};
+export const useUpdateUser = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, d }) => adminService.updateUser(id, d),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-users'] }); toast.success('Utilisateur mis à jour !'); },
+    onError: (err) => toast.error(err?.response?.data?.message || 'Erreur lors de la mise à jour'),
+  });
 };
 export const useDeleteUser = () => {
   const qc = useQueryClient();

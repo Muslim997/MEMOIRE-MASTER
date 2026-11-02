@@ -1,7 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Toaster } from 'react-hot-toast';
 import { HelmetProvider } from 'react-helmet-async';
 
@@ -37,6 +36,8 @@ import {
   AdminUsersPage,
   AdminReglesPage,
   AdminRapportsPage,
+  AdminIAPage,
+  AdminSantePage,
 } from './components/pages/AdminPages';
 import {
   AdminAddUserPage,
@@ -68,8 +69,8 @@ const PrivateRoute = ({ children }) => {
 const AdminRoute = ({ children }) => {
   const { isAuth, isAdmin, loading } = useAuth();
   if (loading) return <Loading />;
-  if (!isAuth)  return <Navigate to="/admin/login" replace />;
-  if (!isAdmin) return <Navigate to="/dashboard" replace />;
+  if (!isAuth) return <Navigate to="/admin/login" replace />;
+  if (!isAdmin) return <Navigate to="/admin/login" replace />;
   return children;
 };
 
@@ -77,7 +78,8 @@ const AdminRoute = ({ children }) => {
 const PublicRoute = ({ children }) => {
   const { isAuth, isAdmin, loading } = useAuth();
   if (loading) return <Loading />;
-  if (isAuth) return <Navigate to={isAdmin ? '/admin' : '/dashboard'} replace />;
+  if (isAuth && isAdmin) return <Navigate to="/admin" replace />;
+  if (isAuth && !isAdmin) return <Navigate to="/dashboard" replace />;
   return children;
 };
 
@@ -133,6 +135,8 @@ const AppRoutes = () => (
     <Route path="/admin/regles/:regleId/edit" element={<AdminRoute><AdminAddReglePage /></AdminRoute>} />
     <Route path="/admin/rapports"   element={<AdminRoute><AdminRapportsPage /></AdminRoute>} />
     <Route path="/admin/rapports/generate" element={<AdminRoute><AdminGenerateReportPage /></AdminRoute>} />
+    <Route path="/admin/ia"         element={<AdminRoute><AdminIAPage /></AdminRoute>} />
+    <Route path="/admin/sante"      element={<AdminRoute><AdminSantePage /></AdminRoute>} />
 
     {/* ── Routes publiques démo (sans auth) ── */}
     <Route path="/demo/dashboard"       element={<DashboardPage />} />
@@ -157,6 +161,8 @@ const AppRoutes = () => (
     <Route path="/demo/admin/regles/:regleId/edit" element={<AdminAddReglePage />} />
     <Route path="/demo/admin/rapports"  element={<AdminRapportsPage />} />
     <Route path="/demo/admin/rapports/generate" element={<AdminGenerateReportPage />} />
+    <Route path="/demo/admin/ia"        element={<AdminIAPage />} />
+    <Route path="/demo/admin/sante"     element={<AdminSantePage />} />
 
     {/* ── Redirections ── */}
     <Route path="/"   element={<Navigate to="/login" replace />} />
@@ -171,7 +177,7 @@ export default function App() {
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <AuthProvider>
             <AppRoutes />
             <Toaster
@@ -191,7 +197,6 @@ export default function App() {
             />
           </AuthProvider>
         </BrowserRouter>
-        {process.env.NODE_ENV === 'development' && <ReactQueryDevtools initialIsOpen={false} />}
       </QueryClientProvider>
     </HelmetProvider>
   );

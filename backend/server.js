@@ -1,11 +1,7 @@
-const express = require('express');
-
 const app = require('./src/app');
 
-app.get('/', (req, res) => {
-    res.send('API fonctionne');
-});
+const PORT = process.env.PORT || 4000;
 
-app.listen(3000, () => {
-    console.log('Serveur démarré sur le port 3000');
+app.listen(PORT, () => {
+    console.log(`Serveur démarré sur le port ${PORT}`);
 });

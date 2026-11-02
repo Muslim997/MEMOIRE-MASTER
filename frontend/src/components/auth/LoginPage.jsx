@@ -29,6 +29,20 @@ export default function LoginPage() {
       {/* Panneau gauche */}
       <motion.div className={styles.leftPanel} initial={{ opacity:0, x:-30 }} animate={{ opacity:1, x:0 }} transition={{ duration:.5 }}>
         <div className={styles.leftBrand}>Plateforme IA</div>
+        <div className={styles.leftTitle}>Cultivez mieux,<br/>décidez plus vite</div>
+        <div className={styles.leftDivider} />
+        <ul className={styles.leftFeatures}>
+          <li>💧 Irrigation intelligente — ETc = ETP × Kc</li>
+          <li>🤖 Recommandations IA en temps réel</li>
+          <li>🌡️ Alertes stress hydrique & canicule</li>
+          <li>📈 Prévision rendement (Random Forest)</li>
+          <li>🛒 Analyse marché & prix oignon</li>
+        </ul>
+        <div className={styles.leftStats}>
+          <div className={styles.statItem}><span className={styles.statNum}>89</span><span className={styles.statLbl}>Producteurs actifs</span></div>
+          <div className={styles.statItem}><span className={styles.statNum}>156</span><span className={styles.statLbl}>Parcelles suivies</span></div>
+          <div className={styles.statItem}><span className={styles.statNum}>91%</span><span className={styles.statLbl}>Précision IA</span></div>
+        </div>
       </motion.div>
 
       {/* Carte connexion */}

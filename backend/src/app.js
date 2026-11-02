@@ -8,14 +8,14 @@ const climatRoutes = require('./routes/climat.routes');
 const aiRoutes = require('./routes/ai.routes');
 const alerteRoutes = require('./routes/alerte.routes');
 const recommandationRoutes = require('./routes/recommandation.routes');
+const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
-app.get('/', (req, res) => {
-    res.send('API fonctionne');
-});
-app.use(cors());
+app.use(cors({ origin: '*', methods: ['GET','POST','PUT','PATCH','DELETE'], allowedHeaders: ['Content-Type','Authorization'] }));
 app.use(express.json());
+
+app.get('/', (req, res) => res.send('API AGRI-INTEL fonctionne'));
 
 app.use('/api/auth', authRoutes);
 
@@ -30,4 +30,5 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/alertes', alerteRoutes);
 
 app.use('/api/recommandations', recommandationRoutes);
+app.use('/api/admin', adminRoutes);
 module.exports = app;

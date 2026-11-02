@@ -61,20 +61,22 @@ export const AuthProvider = ({ children }) => {
 
   const loginProducteur = useCallback(async (credentials) => {
     const res = await authService.loginProducteur(credentials);
+    const decoded = jwtDecode(res.token);
     localStorage.setItem('agri_token', res.token);
     setToken(res.token);
-    setUser(res.user);
+    setUser(decoded);
     toast.success(`Connexion réussie`);
-    return res.user;
+    return decoded;
   }, []);
 
   const loginAdmin = useCallback(async (credentials) => {
     const res = await authService.loginAdmin(credentials);
+    const decoded = jwtDecode(res.token);
     localStorage.setItem('agri_token', res.token);
     setToken(res.token);
-    setUser(res.user);
-    toast.success('Connexion administrateur réussie');
-    return res.user;
+    setUser(decoded);
+    toast.success(`Connexion administrateur réussie`);
+    return decoded;
   }, []);
 
   const register = useCallback(async (data) => {
@@ -94,9 +96,9 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={{
       user, token, loading,
       isAuth:       !!user,
-      isAdmin:      user?.role === 'admin',
-      isProducteur: user?.role === 'producteur',
-      isConseiller: user?.role === 'conseiller',
+      isAdmin:      user?.role?.toUpperCase() === 'ADMIN',
+      isProducteur: user?.role?.toUpperCase() === 'PRODUCTEUR',
+      isConseiller: user?.role?.toUpperCase() === 'CONSEILLER',
       loginProducteur, loginAdmin, register, logout,
     }}>
       {!loading && children}

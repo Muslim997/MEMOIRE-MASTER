@@ -1,58 +1,128 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import AppLayout from '../layout/AppLayout';
 import { Card, CardHeader, CardBody, Button, Input, Select, Textarea } from '../ui';
 import toast from 'react-hot-toast';
+import { useCreateUser, useUpdateUser, useAdminUser } from '../../hooks/useData';
+
+const REGIONS = ['Thiès','Saint-Louis','Casamance','Diourbel','Louga','Dakar','Fatick','Kaolack','Kolda','Matam','Kaffrine','Kédougou','Sédhiou','Tambacounda'];
 
 /* ══════════════ AJOUTER/ÉDITER UTILISATEUR ══════════════ */
 export function AdminAddUserPage() {
   const navigate = useNavigate();
   const { userId } = useParams();
-  const { register, handleSubmit, formState: { errors } } = useForm();
   const isEditing = !!userId;
 
-  const onSubmit = async (data) => {
-    try {
-      toast.success(isEditing ? 'Utilisateur mis à jour !' : 'Utilisateur ajouté !');
-      navigate('/admin/users');
-    } catch (error) {
-      toast.error('Erreur lors de la sauvegarde');
+  const createMutation = useCreateUser();
+  const updateMutation = useUpdateUser();
+  const { data: existingUser } = useAdminUser(userId);
+
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    defaultValues: { role: 'PRODUCTEUR' }
+  });
+
+  // Pré-remplir le formulaire en mode édition
+  useEffect(() => {
+    if (isEditing && existingUser) {
+      reset({
+        prenom:    existingUser.prenom    || '',
+        nom:       existingUser.nom       || '',
+        email:     existingUser.email     || '',
+        telephone: existingUser.telephone || '',
+        region:    existingUser.region    || '',
+        role:      existingUser.role      || 'PRODUCTEUR',
+      });
     }
+  }, [existingUser, isEditing, reset]);
+
+  const onSubmit = async (data) => {
+    const payload = {
+      prenom:    data.prenom,
+      nom:       data.nom,
+      email:     data.email,
+      telephone: data.telephone,
+      region:    data.region,
+      role:      data.role?.toUpperCase(),
+      ...(!isEditing && { motDePasse: data.motDePasse }),
+    };
+    try {
+      if (isEditing) {
+        await updateMutation.mutateAsync({ id: userId, d: payload });
+      } else {
+        await createMutation.mutateAsync(payload);
+      }
+      navigate('/admin/users');
+    } catch { /* géré par le hook */ }
   };
 
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
   return (
-    <AppLayout isAdmin title={isEditing ? '✏️ Éditer un utilisateur' : '➕ Ajouter un utilisateur'} 
-      subtitle={isEditing ? 'Modifier les informations' : 'Créer un nouveau compte'}>
-      <Card>
+    <AppLayout isAdmin
+      title={isEditing ? '✏️ Éditer un utilisateur' : '➕ Ajouter un utilisateur'}
+      subtitle={isEditing ? 'Modifier les informations du compte' : 'Créer un nouveau compte utilisateur'}>
+      <Card style={{ maxWidth: 700 }}>
         <CardHeader title={isEditing ? 'Édition utilisateur' : 'Nouveau utilisateur'} />
         <CardBody>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-              <Input label="Prénom" placeholder="Ex: Mamadou" {...register('prenom', { required: 'Requis' })} error={errors.prenom?.message} />
-              <Input label="Nom" placeholder="Ex: Diallo" {...register('nom', { required: 'Requis' })} error={errors.nom?.message} />
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16, marginBottom:16 }}>
+              <Input label="Prénom" placeholder="Ex: Mamadou"
+                {...register('prenom', { required: 'Prénom obligatoire' })}
+                error={errors.prenom?.message} />
+              <Input label="Nom" placeholder="Ex: Diallo"
+                {...register('nom', { required: 'Nom obligatoire' })}
+                error={errors.nom?.message} />
             </div>
-            <Input label="Email" type="email" placeholder="user@agri-intel.sn" {...register('email', { required: 'Requis' })} error={errors.email?.message} style={{ marginBottom: 16 }} />
-            <Input label="Téléphone" type="tel" placeholder="+221 77 123 45 67" {...register('telephone')} style={{ marginBottom: 16 }} />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-              <Select label="Région" {...register('region')} >
+
+            <div style={{ marginBottom:16 }}>
+              <Input label="Email" type="email" placeholder="user@agri-intel.sn"
+                {...register('email', {
+                  required: 'Email obligatoire',
+                  pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Email invalide' }
+                })}
+                error={errors.email?.message} />
+            </div>
+
+            <div style={{ marginBottom:16 }}>
+              <Input label="Téléphone" type="tel" placeholder="+221 77 123 45 67"
+                {...register('telephone', { required: 'Téléphone obligatoire' })}
+                error={errors.telephone?.message} />
+            </div>
+
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16, marginBottom:16 }}>
+              <Select label="Rôle" {...register('role', { required: 'Rôle obligatoire' })} error={errors.role?.message}>
+                <option value="">Sélectionner un rôle</option>
+                <option value="PRODUCTEUR">Producteur</option>
+                <option value="ADMIN">Administrateur</option>
+              </Select>
+              <Select label="Région" {...register('region', { required: 'Région obligatoire' })} error={errors.region?.message}>
                 <option value="">Sélectionner une région</option>
-                <option value="Thiès">Thiès</option>
-                <option value="Saint-Louis">Saint-Louis</option>
-                <option value="Casamance">Casamance</option>
-                <option value="Diourbel">Diourbel</option>
-                <option value="Louga">Louga</option>
-              </Select>
-              <Select label="Statut" {...register('statut')}>
-                <option value="active">Actif</option>
-                <option value="inactive">Inactif</option>
+                {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
               </Select>
             </div>
-            <Textarea label="Notes" placeholder="Ajouter des notes..." {...register('notes')} style={{ marginBottom: 16 }} />
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Button type="submit">{isEditing ? '💾 Mettre à jour' : '➕ Créer'}</Button>
-              <Button variant="ghost" onClick={() => navigate('/admin/users')}>Annuler</Button>
+
+            {!isEditing && (
+              <div style={{ marginBottom:16 }}>
+                <Input label="Mot de passe" type="password" placeholder="Minimum 6 caractères"
+                  {...register('motDePasse', {
+                    required: 'Mot de passe obligatoire',
+                    minLength: { value: 6, message: 'Minimum 6 caractères' }
+                  })}
+                  error={errors.motDePasse?.message} />
+              </div>
+            )}
+
+            <div style={{ display:'flex', gap:8, marginTop:8 }}>
+              <Button type="submit" loading={isPending}>
+                {isEditing ? '💾 Mettre à jour' : '➕ Créer l\'utilisateur'}
+              </Button>
+              <Button variant="ghost" type="button" onClick={() => navigate('/admin/users')} disabled={isPending}>
+                Annuler
+              </Button>
             </div>
+
           </form>
         </CardBody>
       </Card>
